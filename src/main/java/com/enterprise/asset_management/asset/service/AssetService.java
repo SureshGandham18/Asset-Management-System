@@ -14,6 +14,7 @@ import com.enterprise.asset_management.asset.dto.PagedResponse;
 
 @Service 
 public interface AssetService {
+    AssetResponse decommissionAsset(Long id);
     AssetResponse createAsset(AssetCreateRequest request);
     AssetResponse getAssetById(Long id);
     PagedResponse<AssetResponse> getAllAssets(AssetFilterCriteria criteria, Pageable pageable);

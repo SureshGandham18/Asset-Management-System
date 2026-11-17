@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.enterprise.asset_management.assignment.model.AssetAssignment;
 import com.enterprise.asset_management.assignment.model.AssignmentStatus;
 public interface AssetAssignmentRepository extends JpaRepository<AssetAssignment, Long>{
+
+    boolean existsByAssetId(Long assetId);
     @EntityGraph(attributePaths = {"asset", "employee"})
     Optional<AssetAssignment> findByAssetIdAndStatus(Long assetId, AssignmentStatus status);
     

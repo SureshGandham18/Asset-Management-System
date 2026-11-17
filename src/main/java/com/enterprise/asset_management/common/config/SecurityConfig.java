@@ -61,6 +61,11 @@ public class SecurityConfig {
                         .hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/departments/**", "/api/employees/**").authenticated()
 
+                        //Work Order RBAC
+                        .requestMatchers(HttpMethod.POST, "/api/work-orders").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/assign/**").hasAnyAuthority("ROLE_ASSET_MANAGER","ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/status").hasAnyAuthority("ROLE_TECHNICIAN", "ROLE_ASSET_MANAGER", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/work-orders/**").authenticated()
                         // Any other request requires valid token
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex

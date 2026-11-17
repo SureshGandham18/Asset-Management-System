@@ -21,6 +21,7 @@ import com.enterprise.asset_management.asset.model.Asset;
 import com.enterprise.asset_management.asset.model.AssetStatus;
 import com.enterprise.asset_management.asset.repository.AssetRepository;
 import com.enterprise.asset_management.asset.repository.AssetSpecification;
+import com.enterprise.asset_management.assignment.repository.AssetAssignmentRepository;
 import com.enterprise.asset_management.common.exception.DuplicateResourceException;
 import com.enterprise.asset_management.common.exception.ResourceNotFoundException;
 
@@ -31,9 +32,11 @@ public class AssetServiceImpl implements AssetService {
     // private final AtomicLong idGenerator = new AtomicLong(1);
 
     private final AssetRepository assetRepository;
+    private final AssetAssignmentRepository assetAssignmentRepository;
 
-    public AssetServiceImpl(AssetRepository assetRepository){
+    public AssetServiceImpl(AssetRepository assetRepository, AssetAssignmentRepository assetAssignmentRepository){
         this.assetRepository = assetRepository;
+        this.assetAssignmentRepository = assetAssignmentRepository;
     }
 
     // createAsset
@@ -79,7 +82,24 @@ public class AssetServiceImpl implements AssetService {
                     "Asset not found with ID: " + id
                 )
             );
+        if(asset.getStatus() == AssetStatus.ASSIGNED){
+            throw new IllegalStateException("Cannot delete an asset that is currently ASSIGNED. Check it in first.");
+        }
+        if(assetAssignmentRepository.existsById(id)){
+            throw new IllegalStateException("Cannot delete asset with ID "+id+" because it has historical assignment records. Decommission it instead.");
+        }
         assetRepository.delete(asset);
+    }
+
+    @Transactional 
+    public AssetResponse decommissionAsset(Long id){
+        Asset asset = assetRepository.findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Asset not found with ID: "+id));
+        if(asset.getStatus() == AssetStatus.ASSIGNED){
+            throw new IllegalStateException("Cannot decommission an asset that is currently ASSIGNED. Check it in first.");
+        }
+        asset.setStatus(AssetStatus.DICOMMISSIONED);
+        return mapToResponse(assetRepository.save(asset));
     }
 
     public AssetResponse mapToResponse(Asset asset){

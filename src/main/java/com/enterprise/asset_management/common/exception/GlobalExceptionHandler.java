@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -69,6 +70,17 @@ public class GlobalExceptionHandler {
         problemDetail.setType(URI.create("https://api.assetmanager.com/errors/invalid-state"));
         problemDetail.setProperty("timestamp", Instant.now());
         return problemDetail;
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex){
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT, "Operation violates database integrity constraints. The record may be referenced by other entities or duplicate a unique value.");
+
+        problemDetail.setTitle("Data Integrity Violation");
+        problemDetail.setType(URI.create("https://api.assetmanager.com/errors/data-integrity"));
+        problemDetail.setProperty("timestamp", Instant.now());
+        return  problemDetail;
     }
 
     @ExceptionHandler(Exception.class)
