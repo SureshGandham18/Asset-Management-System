@@ -54,6 +54,9 @@ public class Asset {
     @JoinColumn(name = "department_id")
     private Department department;
 
+    @Column(name = "warranty_expiry_date")
+    private java.time.LocalDate warrantyExpiryDate;
+
     @Version 
     @Column(nullable = false)
     private Long version;

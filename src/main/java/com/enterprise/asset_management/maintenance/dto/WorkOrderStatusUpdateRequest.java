@@ -9,5 +9,5 @@ import lombok.Data;
 public class WorkOrderStatusUpdateRequest {
     @NotNull(message = "Target status is required")
     private WorkOrderStatus status;
-    private String resoultionNotes;
+    private String resolutionNotes;
 }

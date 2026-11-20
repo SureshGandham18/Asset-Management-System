@@ -1,5 +1,8 @@
 package com.enterprise.asset_management.asset.service;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+
 // import java.time.Instant;
 // import java.util.List;
 // import java.util.Map;
@@ -51,6 +54,7 @@ public class AssetServiceImpl implements AssetService {
                     .serialNumber(assetReq.getSerialNumber().trim())
                     .assetType(assetReq.getAssetType().trim())
                     .status(AssetStatus.AVAILABLE)
+                    .warrantyExpiryDate(assetReq.getWarrantyExpiryDate())
                     .build();
         // assetStorage.put(newId,asset);
         assetRepository.save(asset);
@@ -59,6 +63,7 @@ public class AssetServiceImpl implements AssetService {
     }
 
     // getAssetById
+    @Cacheable(value = "assets", key = "#id")
     public AssetResponse getAssetById(Long id){
         // Asset asset = assetStorage.get(id);
         Asset asset = assetRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Asset not found with ID :"+id));
@@ -75,6 +80,7 @@ public class AssetServiceImpl implements AssetService {
 
     // deleteAsset
     @Transactional
+    @CacheEvict(value = "assets", key = "#id")
     public void deleteAsset(Long id) {
         Asset asset = assetRepository.findById(id)
             .orElseThrow(() ->
@@ -92,6 +98,7 @@ public class AssetServiceImpl implements AssetService {
     }
 
     @Transactional 
+    @CacheEvict(value = "assets", key = "#id")
     public AssetResponse decommissionAsset(Long id){
         Asset asset = assetRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("Asset not found with ID: "+id));
@@ -109,6 +116,7 @@ public class AssetServiceImpl implements AssetService {
                                     .serialNumber(asset.getSerialNumber())
                                     .assetType(asset.getAssetType())
                                     .status(asset.getStatus())
+                                    .warrantyExpiryDate(asset.getWarrantyExpiryDate())
                                     .createdAt(asset.getCreatedAt())
                                     .build();
         return assetResponse;

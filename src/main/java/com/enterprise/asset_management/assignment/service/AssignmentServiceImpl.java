@@ -3,6 +3,7 @@ package com.enterprise.asset_management.assignment.service;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     }
 
     @Transactional
+    @CacheEvict(value = "assets", key = "#request.assetID")
     public AssignmentResponse checkOutAsset(CheckOutRequest request) {
         Asset asset = assetRepository.findById(request.getAssetId())
                 .orElseThrow(() -> new ResourceNotFoundException("Asset not found with ID: " + request.getAssetId()));
@@ -60,6 +62,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     }
 
     @Transactional 
+    @CacheEvict(value = "assets", key = "#assetId")
     public AssignmentResponse checkInAsset(Long assetId, CheckInRequest request){
         // checking asset existence
         Asset asset = assetRepository.findById(assetId)

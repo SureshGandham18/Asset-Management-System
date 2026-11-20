@@ -12,8 +12,8 @@ import lombok.Data;
 public class WorkOrderCreateRequest {
     @NotNull(message = "Asset ID is required")
     private Long assetId;
-    @NotNull(message = "Reporter Employee ID is required")
-    private Long reportedById;
+    // @NotNull(message = "Reporter Employee ID is required")
+    // private Long reportedById;
     @NotNull(message = "Title is required")
     @Size(min = 5, max = 150)
     private String title;

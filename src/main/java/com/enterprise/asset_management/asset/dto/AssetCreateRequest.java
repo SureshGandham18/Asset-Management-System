@@ -1,5 +1,7 @@
 package com.enterprise.asset_management.asset.dto;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -16,4 +18,6 @@ public class AssetCreateRequest {
 
     @NotBlank(message = "Asset type is required Eg.(LAPTOP, SERVER, MONITOR)")
     private String assetType;
+
+    private LocalDate warrantyExpiryDate;
 }
