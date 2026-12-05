@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }) => {
     const isAdmin = user?.role === 'ROLE_ADMIN';
     const isManager = user?.role === 'ROLE_ASSET_MANAGER' || isAdmin;
     const isTechnician = user?.role === 'ROLE_TECHNICIAN';
+    const isEmployee = user?.role === 'ROLE_EMPLOYEE';
 
     return(
         <AuthContext.Provider value={{

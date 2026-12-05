@@ -3,30 +3,31 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 const LoginPage = () => {
-    const [username, setUsername] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    const {login} = useAuth();
-    const navigate = useNavigate();
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-    const handleSubmit = async(e) =>{
-        e.preventDefault();
-        setError('');
-        setLoading(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-        try {
-            await login(username, password);
-            navigate('/assets');
-        } catch (err) {
-            const message = err.response?.data?.detail ||
-            'Invalid username or password. Please check your credentials.';
-            setError(message);
-        } finally{
-            setLoading(false);
-        }
+    try {
+      const userData = await login(username, password);
+      navigate(userData.role === "ROLE_EMPLOYEE" ? "/my-assets" : "/assets");
+    } catch (err) {
+      const message =
+        err.response?.data?.detail ||
+        "Invalid username or password. Please check your credentials.";
+      setError(message);
+    } finally {
+      setLoading(false);
     }
+  };
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-md border border-slate-200 p-8">

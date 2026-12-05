@@ -42,4 +42,9 @@ public class EmployeeController {
         }
         return ResponseEntity.ok(employeeService.getAllEmployees());
     }
+
+    @GetMapping("/technicians")
+    public ResponseEntity<List<EmployeeResponse>> getAllTechnicians(){
+        return ResponseEntity.ok(employeeService.getAllTechnicians());
+    }
 }

@@ -1,5 +1,6 @@
 package com.enterprise.asset_management.employee.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     @Override 
     @EntityGraph(attributePaths = {"department"})
     List<Employee> findAll();
+
+    @EntityGraph(attributePaths = {"department"})
+    List<Employee> findByEmailInIgnoreCase(Collection<String> emails);
 }

@@ -61,16 +61,29 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
 
+    // @ExceptionHandler(IllegalStateException.class)
+    // public ProblemDetail handleIllegalState(IllegalStateException ex) {
+    //     ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+    //             HttpStatus.UNPROCESSABLE_ENTITY,
+    //             ex.getMessage());
+    //     problemDetail.setTitle("Invalid Business Operation");
+    //     problemDetail.setType(URI.create("https://api.assetmanager.com/errors/invalid-state"));
+    //     problemDetail.setProperty("timestamp", Instant.now());
+    //     return problemDetail;
+    // }
+
     @ExceptionHandler(IllegalStateException.class)
-    public ProblemDetail handleIllegalState(IllegalStateException ex) {
-        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_ENTITY,
-                ex.getMessage());
-        problemDetail.setTitle("Invalid Business Operation");
-        problemDetail.setType(URI.create("https://api.assetmanager.com/errors/invalid-state"));
-        problemDetail.setProperty("timestamp", Instant.now());
-        return problemDetail;
-    }
+public ProblemDetail handleIllegalState(IllegalStateException ex) {
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            ex.getMessage()
+    );
+    problem.setTitle("Business Rule Violation");
+    problem.setType(URI.create("https://api.assetmanager.com/errors/business-rule"));
+    problem.setProperty("timestamp", Instant.now());
+    return problem;
+}
+
 
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex){

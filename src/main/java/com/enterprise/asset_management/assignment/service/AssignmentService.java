@@ -13,4 +13,5 @@ public interface AssignmentService {
     AssignmentResponse checkOutAsset(CheckOutRequest request);
     AssignmentResponse checkInAsset(Long assetId, CheckInRequest request);
     List<AssignmentResponse> getAssignmentHistoryByAsset(Long assetId);
+    List<AssignmentResponse> getMyActiveAssignments();
 }

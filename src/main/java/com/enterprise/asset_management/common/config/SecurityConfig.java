@@ -48,7 +48,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/auth/**").permitAll()
+                        // Replace .requestMatchers("/api/v1/auth/**").permitAll() with:
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register").hasAuthority("ROLE_ADMIN")
 
                         // Asset endpoints RBAC
                         .requestMatchers(HttpMethod.POST, "/api/assets")
@@ -68,10 +70,12 @@ public class SecurityConfig {
                         .hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/departments/**", "/api/employees/**").authenticated()
 
-                        //Work Order RBAC
+                        // Work Order RBAC
                         .requestMatchers(HttpMethod.POST, "/api/work-orders").authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/assign/**").hasAnyAuthority("ROLE_ASSET_MANAGER","ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/status").hasAnyAuthority("ROLE_TECHNICIAN", "ROLE_ASSET_MANAGER", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/assign/**")
+                        .hasAnyAuthority("ROLE_ASSET_MANAGER", "ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/work-orders/*/status")
+                        .hasAnyAuthority("ROLE_TECHNICIAN", "ROLE_ASSET_MANAGER", "ROLE_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/work-orders/**").authenticated()
 
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
@@ -105,8 +109,8 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Bean 
-    public CorsConfigurationSource corsConfigurationSource(){
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));

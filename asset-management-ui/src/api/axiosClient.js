@@ -19,14 +19,19 @@ axiosClient.interceptors.request.use(
 )
 
 axiosClient.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if(error.response && error.response.status === 401){
-            localStorage.removeItem("token");
-            window.location.href = "/login";
-        }
-        return Promise.reject(error);
+  (response) => response,
+  (error) => {
+    const isLoginRequest = error.config?.url?.includes('/auth/login');
+
+    if (error.response && error.response.status === 401 && !isLoginRequest) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
+    return Promise.reject(error);
+  }
 );
 
 export default axiosClient;

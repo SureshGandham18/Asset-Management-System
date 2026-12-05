@@ -13,15 +13,20 @@ import com.enterprise.asset_management.employee.dto.EmployeeCreateRequest;
 import com.enterprise.asset_management.employee.dto.EmployeeResponse;
 import com.enterprise.asset_management.employee.model.Employee;
 import com.enterprise.asset_management.employee.repository.EmployeeRepository;
+import com.enterprise.asset_management.security.model.Role;
+import com.enterprise.asset_management.security.model.User;
+import com.enterprise.asset_management.security.repository.UserRepository;
 
 @Service 
 @Transactional(readOnly = true)
 public class EmployeeServiceImpl implements EmployeeService {
     private EmployeeRepository employeeRepository;
     private DepartmentRepository departmentRepository;
+    private UserRepository userRepository;
 
-    public EmployeeServiceImpl(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository){
+    public EmployeeServiceImpl(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository, UserRepository userRepository){
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
     }
 
@@ -65,6 +70,20 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepository.findByDepartmentId(departmentId).stream()
             .map(this::mapToResponse)
             .toList();
+    }
+
+    public List<EmployeeResponse> getAllTechnicians(){
+        List<String> technicianEmails = userRepository.findByRoleAndEnabledTrue(Role.ROLE_TECHNICIAN)
+        .stream()
+        .map(User :: getEmail)
+        .toList();
+
+        if(technicianEmails.isEmpty()){
+            return List.of();
+        }
+
+        return employeeRepository.findByEmailInIgnoreCase(technicianEmails).stream().map(this :: mapToResponse)
+        .toList();
     }
 
     private EmployeeResponse mapToResponse(Employee employee){
