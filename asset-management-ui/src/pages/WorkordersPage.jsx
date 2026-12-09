@@ -102,7 +102,7 @@ export default function WorkOrdersPage() {
           + Report Issue
         </button>
 
-        {isEmployee & !checkingAssignments && myAssignments.length === 0 &&(
+        {isEmployee && !checkingAssignments && myAssignments.length === 0 &&(
           <span className='text-xs text-amber-700 mt-1'>No assets assigned to you. Ticket creation is disabled</span>
         )}
       </div>

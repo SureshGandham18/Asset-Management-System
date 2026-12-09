@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { NotificationBell } from "./NotificationBell";
 
 const AppLayout = ({ children }) => {
   const { user, isAdmin, logout } = useAuth();
@@ -41,6 +42,7 @@ const AppLayout = ({ children }) => {
           </nav>
         </div>
         <div className="flex items-center space-x-4">
+          <NotificationBell/>
           <div className="text-right">
             <p className="text-sm font-medium text-slate-800">
               {user?.username}
