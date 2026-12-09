@@ -32,9 +32,14 @@ import com.enterprise.asset_management.maintenance.model.WorkOrder;
 import com.enterprise.asset_management.maintenance.model.WorkOrderPriority;
 import com.enterprise.asset_management.maintenance.model.WorkOrderStatus;
 import com.enterprise.asset_management.maintenance.repository.WorkOrderRepository;
+import com.enterprise.asset_management.notification.event.WorkOrderAssignedEvent;
+import com.enterprise.asset_management.notification.event.WorkOrderCreatedEvent;
+import com.enterprise.asset_management.notification.event.WorkOrderStatusChanged;
 import com.enterprise.asset_management.security.model.Role;
 import com.enterprise.asset_management.security.model.User;
 import com.enterprise.asset_management.security.repository.UserRepository;
+
+import org.springframework.context.ApplicationEventPublisher;
 
 import jakarta.transaction.Transactional;
 
@@ -45,18 +50,21 @@ public class WorkOrderServiceImpl implements WorkOrderService {
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
     private final AssetAssignmentRepository assignmentRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public WorkOrderServiceImpl(WorkOrderRepository workOrderRepository,
             AssetRepository assetRepository,
             EmployeeRepository employeeRepository,
             UserRepository userRepository,
-            AssetAssignmentRepository assignmentRepository
+            AssetAssignmentRepository assignmentRepository,
+            ApplicationEventPublisher eventPublisher
         ) {
         this.workOrderRepository = workOrderRepository;
         this.assetRepository = assetRepository;
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
         this.assignmentRepository = assignmentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -103,7 +111,17 @@ public class WorkOrderServiceImpl implements WorkOrderService {
                 .status(WorkOrderStatus.OPEN)
                 .scheduledDate(request.getScheduledDate())
                 .build();
-        return mapToResponse(workOrderRepository.save(workOrder));
+
+        // Inside createWorkOrder(...)
+WorkOrder saved = workOrderRepository.save(workOrder);
+eventPublisher.publishEvent(new WorkOrderCreatedEvent(
+    saved.getId(),
+    asset.getName(),
+    asset.getSerialNumber(),
+    saved.getPriority().name(),
+    reporter.getFirstName()+" "+reporter.getLastName()
+));
+        return mapToResponse(saved);
     }
 
     @Transactional
@@ -126,7 +144,18 @@ public class WorkOrderServiceImpl implements WorkOrderService {
             asset.setStatus(AssetStatus.UNDER_MAINTENANCE);
             assetRepository.save(asset);
         }
-        return mapToResponse(workOrderRepository.save(workOrder));
+
+        // Inside assignTechnician(...)
+WorkOrder updated = workOrderRepository.save(workOrder);
+eventPublisher.publishEvent(new WorkOrderAssignedEvent(
+    updated.getId(),
+    technician.getId(),
+    technician.getFirstName()+" "+technician.getLastName(),
+    technician.getEmail(),
+    updated.getAsset().getName(),
+    updated.getPriority().name()
+));
+        return mapToResponse(updated);
     }
 
     @Transactional
@@ -137,7 +166,7 @@ public class WorkOrderServiceImpl implements WorkOrderService {
         verifyUpdatePermission(workOrder);
 
         validateStatusTransition(workOrder.getStatus(), request.getStatus());
-
+        String oldStatus = workOrder.getStatus().name();
         workOrder.setStatus(request.getStatus());
         if (request.getResolutionNotes() != null && !request.getResolutionNotes().isBlank()) {
             workOrder.setResolutionNotes(request.getResolutionNotes().trim());
@@ -153,7 +182,15 @@ public class WorkOrderServiceImpl implements WorkOrderService {
                 assetRepository.save(asset);
             }
         }
-        return mapToResponse(workOrderRepository.save(workOrder));
+
+       
+        WorkOrder updated = workOrderRepository.save(workOrder);
+
+        if(updated.getReportedBy() != null && updated.getReportedBy().getEmail() != null){
+            eventPublisher.publishEvent(new WorkOrderStatusChanged(updated.getId(), updated.getAsset().getName(), oldStatus, updated.getStatus().name(), updated.getResolutionNotes(), updated.getReportedBy().getEmail()));
+        }
+
+        return mapToResponse(updated);
     }
 
     public WorkOrderResponse getWorkOrderById(Long id) {

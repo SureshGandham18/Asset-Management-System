@@ -48,7 +48,8 @@ public class PreventiveMaintenanceScheduler {
         this.assetAssignmentRepository = assetAssignmentRepository;
     }
 
-    @Scheduled(cron = "0 0 2 * * *")
+    // @Scheduled(cron = "0 0 2 * * *")
+    @Scheduled(fixedRate = 10000)
     @Transactional 
     public  void generateWarrantyExpirationWorkOrders(){
         LocalDate today = LocalDate.now();

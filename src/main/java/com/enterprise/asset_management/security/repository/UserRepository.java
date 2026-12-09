@@ -1,5 +1,6 @@
 package com.enterprise.asset_management.security.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,4 +16,5 @@ public interface  UserRepository extends JpaRepository<User, Long> {
     List<User> findByRoleAndEnabledTrue(Role role);
     boolean existsByUsernameIgnoreCase(String username);
     boolean existsByEmailIgnoreCase(String email);
+    List<User> findByRoleIn(Collection<Role> roles);
 }
